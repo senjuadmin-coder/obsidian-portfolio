@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-void: #0B0C0E;
+  --color-canvas: #121315;
+  --color-substrate: #111318;
+  --color-console: #181A20;
+  --color-elevated: #1F2022;
+  --color-chrome: #232730;
+  --color-chrome-bright: #343537;
+
+  --color-ink: #F5F5F7;
+  --color-ink-secondary: #E1E2E8;
+  --color-slate-meta: #8E929E;
+
+  --color-citron: #D4FF32;
+  --color-citron-dim: #B8F500;
+  --color-citron-tint: #AED500;
+  --color-danger: #FFB4AB;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background-color: #0B0C0E;
+    color: #F5F5F7;
+  }
+
+  html {
+    background-color: #0B0C0E;
+    color: #F5F5F7;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #0B0C0E;
+    color: #F5F5F7;
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus styling aligned with Obsidian Kinetic */
+  :focus-visible {
+    outline: 1px solid #D4FF32;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Custom cursor hiding strictly for fine desktop pointer devices when cursor is active */
+@media (hover: hover) and (pointer: fine) {
+  body.obsidian-cursor-active,
+  body.obsidian-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Obsidian Kinetic Typographic & Structural Utilities */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kinetic-grid-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .kinetic-grid-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .kinetic-grid-container {
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+
+.hairline-border {
+  border: 1px solid #232730;
+}
+
+.laser-glow {
+  box-shadow: 0 0 24px -4px rgba(212, 255, 50, 0.25);
+}
+
+.laser-glow-subtle {
+  box-shadow: 0 0 18px -6px rgba(212, 255, 50, 0.18);
+}
+
+/* Obsidian Kinetic Primary & Ghost Button Mechanics */
+.btn-kinetic-primary {
+  background-color: #D4FF32;
+  color: #0B0C0E;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-radius: 0px;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-kinetic-primary:hover {
+  background-color: #B8F500;
+  transform: translate(-2px, -2px);
+  box-shadow: 2px 2px 0px #F5F5F7;
+}
+
+.btn-kinetic-primary:active {
+  transform: translate(0px, 0px);
+  box-shadow: none;
+}
+
+.btn-kinetic-ghost {
+  background-color: transparent;
+  color: #F5F5F7;
+  border: 1px solid #232730;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-radius: 0px;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-kinetic-ghost:hover {
+  border-color: #D4FF32;
+  color: #D4FF32;
+  background-color: rgba(212, 255, 50, 0.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-kinetic-primary:hover {
+    transform: none;
+  }
+}
+
+/* Subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0C0E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232730;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4FF32;
+}
