@@ -53,11 +53,14 @@ export function FeaturedProjects({ projects, onSelectProject }: FeaturedProjects
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
-              {/* Visual Frame */}
-              <div
+              {/* Visual Frame — clicking it opens the case study */}
+              <button
+                type="button"
+                onClick={() => onSelectProject(leadProject)}
                 onMouseEnter={() => setCursor('view', 'VIEW')}
                 onMouseLeave={resetCursor}
-                className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#232730] bg-[#0B0C0E] lg:col-span-7 lg:border-r lg:border-b-0"
+                aria-label={`Open ${leadProject.title} case study`}
+                className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#232730] bg-[#0B0C0E] lg:col-span-7 lg:border-r lg:border-b-0 cursor-pointer"
               >
                 <ProjectVisualCanvas
                   kind={leadProject.visualKind}
@@ -68,7 +71,7 @@ export function FeaturedProjects({ projects, onSelectProject }: FeaturedProjects
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-[#0B0C0E]/15"
                 />
-              </div>
+              </button>
 
               {/* Narrative & Specifications */}
               <div className="flex flex-col justify-between p-6 md:p-8 lg:col-span-5">
@@ -132,11 +135,14 @@ export function FeaturedProjects({ projects, onSelectProject }: FeaturedProjects
                   <span>{project.category}</span>
                 </div>
 
-                {/* 4:3 Visual Frame */}
-                <div
+                {/* 4:3 Visual Frame — clicking it opens the case study */}
+                <button
+                  type="button"
+                  onClick={() => onSelectProject(project)}
                   onMouseEnter={() => setCursor('view', 'VIEW')}
                   onMouseLeave={resetCursor}
-                  className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#232730] bg-[#0B0C0E]"
+                  aria-label={`Open ${project.title} case study`}
+                  className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#232730] bg-[#0B0C0E] cursor-pointer"
                 >
                   <ProjectVisualCanvas
                     kind={project.visualKind}
@@ -147,7 +153,7 @@ export function FeaturedProjects({ projects, onSelectProject }: FeaturedProjects
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[#0B0C0E]/15"
                   />
-                </div>
+                </button>
 
                 {/* Body */}
                 <div className="flex flex-1 flex-col justify-between p-6">

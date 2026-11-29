@@ -1,6 +1,5 @@
 {
   "name": "Surya Narayanan — Creative Technologist & Systems Portfolio",
   "description": "Obsidian Kinetic portfolio for Surya Narayanan, showcasing offline-first systems, applied steganography, computational visuals, and creative web engineering.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useRef } from 'react';
 import { Check, Copy, ExternalLink, Terminal } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../data/portfolio';
 import { useCursor } from '../context/CursorContext';
@@ -20,6 +20,10 @@ export function ContactSection() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedDraft, setCopiedDraft] = useState(false);
   const [preparedDraft, setPreparedDraft] = useState<string | null>(null);
+
+  // Refs to track pending feedback timers so they can be cleared on repeated clicks
+  const copyEmailTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyDraftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const copyText = async (text: string, onSuccess: () => void) => {
     try {
@@ -44,7 +48,12 @@ export function ContactSection() {
   const handleCopyEmail = () => {
     copyText(PORTFOLIO_CONFIG.contact.email, () => {
       setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      // Clear any in-flight timer before setting a new one
+      if (copyEmailTimerRef.current) clearTimeout(copyEmailTimerRef.current);
+      copyEmailTimerRef.current = setTimeout(() => {
+        setCopiedEmail(false);
+        copyEmailTimerRef.current = null;
+      }, 2200);
     });
   };
 
@@ -140,6 +149,7 @@ export function ContactSection() {
                   onClick={handleCopyEmail}
                   onMouseEnter={() => setCursor('copy', 'COPY')}
                   onMouseLeave={resetCursor}
+                  aria-label={copiedEmail ? 'Email address copied' : 'Copy email address'}
                   className="btn-kinetic-ghost inline-flex items-center gap-1.5 px-3 py-1.5 whitespace-nowrap shrink-0"
                 >
                   {copiedEmail ? (
@@ -155,9 +165,6 @@ export function ContactSection() {
                   )}
                 </button>
               </div>
-              <p className="mt-3 font-mono-tech text-[11px] text-[#8E929E]">
-                Editable in <span className="text-[#E1E2E8]">src/data/portfolio.ts</span>
-              </p>
             </div>
           </div>
 
@@ -302,11 +309,11 @@ export function ContactSection() {
                 </div>
 
                 <span className="font-mono-tech text-[11px] text-[#8E929E]">
-                  No backend mailer connected — prepares local draft
+                  Composes a local draft — no data is sent
                 </span>
               </div>
 
-              {/* Honest Local Draft Output */}
+              {/* Local Draft Output */}
               {preparedDraft && (
                 <div
                   role="status"
@@ -315,10 +322,10 @@ export function ContactSection() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#232730] pb-3">
                     <span className="font-mono-tech text-xs font-medium text-[#D4FF32]">
-                      Local Draft Ready (Not Sent Automatically)
+                      Draft Ready — Copy or open your email client to send
                     </span>
                     <span className="font-mono-tech text-[10px] uppercase text-[#8E929E]">
-                      Copy or open email client
+                      Not sent automatically
                     </span>
                   </div>
 
@@ -332,11 +339,16 @@ export function ContactSection() {
                       onClick={() =>
                         copyText(preparedDraft, () => {
                           setCopiedDraft(true);
-                          window.setTimeout(() => setCopiedDraft(false), 2200);
+                          if (copyDraftTimerRef.current) clearTimeout(copyDraftTimerRef.current);
+                          copyDraftTimerRef.current = setTimeout(() => {
+                            setCopiedDraft(false);
+                            copyDraftTimerRef.current = null;
+                          }, 2200);
                         })
                       }
                       onMouseEnter={() => setCursor('copy', 'COPY')}
                       onMouseLeave={resetCursor}
+                      aria-label={copiedDraft ? 'Draft copied to clipboard' : 'Copy formatted draft to clipboard'}
                       className="btn-kinetic-primary inline-flex items-center gap-2 px-4 py-2"
                     >
                       {copiedDraft ? (

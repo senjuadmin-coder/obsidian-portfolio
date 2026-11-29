@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'motion/react';
 import { useCursor } from '../context/CursorContext';
 
@@ -7,9 +7,11 @@ export function CustomCursor() {
   const prefersReducedMotion = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
+  // Track whether we have set an initial real position to prevent fly-in
+  const hasInitialPos = useRef(false);
 
-  const mouseX = useMotionValue(-100);
-  const mouseY = useMotionValue(-100);
+  const mouseX = useMotionValue(-200);
+  const mouseY = useMotionValue(-200);
 
   const springConfig = { damping: 28, stiffness: 420, mass: 0.35 };
   const ringX = useSpring(mouseX, springConfig);
@@ -42,9 +44,15 @@ export function CustomCursor() {
     if (!enabled) return;
 
     const handleMove = (e: MouseEvent) => {
+      if (!hasInitialPos.current) {
+        // Snap ring to real position instantly on first move to avoid fly-in
+        ringX.jump(e.clientX);
+        ringY.jump(e.clientY);
+        hasInitialPos.current = true;
+      }
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!visible) setVisible(true);
+      setVisible(true);
     };
 
     const handleLeave = () => setVisible(false);
@@ -59,7 +67,16 @@ export function CustomCursor() {
       document.removeEventListener('mouseleave', handleLeave);
       document.removeEventListener('mouseenter', handleEnter);
     };
-  }, [enabled, visible, mouseX, mouseY]);
+    // Stable deps: enabled, mouseX, mouseY, ringX, ringY never change identity.
+    // visible intentionally NOT in deps — prevents listener re-registration on every move.
+  }, [enabled, mouseX, mouseY, ringX, ringY]);
+
+  // Reset hasInitialPos when cursor is disabled (e.g., input changes)
+  useEffect(() => {
+    if (!enabled) {
+      hasInitialPos.current = false;
+    }
+  }, [enabled]);
 
   if (!enabled || !visible) return null;
 

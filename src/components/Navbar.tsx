@@ -95,7 +95,7 @@ export function Navbar() {
             href="#contact"
             onMouseEnter={() => setCursor('exec', 'MAIL')}
             onMouseLeave={resetCursor}
-            className="btn-kinetic-primary hidden sm:inline-flex items-center justify-center px-4 py-2 whitespace-nowrap shrink-0"
+            className="btn-kinetic-primary hidden md:inline-flex items-center justify-center px-4 py-2 whitespace-nowrap shrink-0"
           >
             Get in Touch
           </a>

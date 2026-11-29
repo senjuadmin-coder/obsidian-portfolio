@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
 import { ProjectItem } from '../data/projects';
@@ -12,6 +12,16 @@ interface ProjectDrawerProps {
   onSelectProject: (project: ProjectItem) => void;
 }
 
+/** All focusable elements that should be trapped inside the drawer */
+const FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 export function ProjectDrawer({
   project,
   allProjects,
@@ -21,6 +31,11 @@ export function ProjectDrawer({
   const { setCursor, resetCursor } = useCursor();
   const prefersReducedMotion = useReducedMotion();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  // Track the element that opened the drawer so we can restore focus on close
+  const openerRef = useRef<Element | null>(null);
+  // Track whether this is the first time the drawer opens (vs a project switch)
+  const isFirstOpenRef = useRef(true);
 
   const currentIndex = project
     ? allProjects.findIndex((item) => item.id === project.id)
@@ -34,34 +49,114 @@ export function ProjectDrawer({
       ? allProjects[(currentIndex + 1) % allProjects.length]
       : null;
 
+  // Capture the opener element when the drawer first opens
+  useEffect(() => {
+    if (project) {
+      if (isFirstOpenRef.current) {
+        openerRef.current = document.activeElement;
+        isFirstOpenRef.current = false;
+      }
+    } else {
+      isFirstOpenRef.current = true;
+    }
+  }, [project]);
+
+  // Restore focus to the opener when the drawer closes
+  useEffect(() => {
+    if (!project && openerRef.current instanceof HTMLElement) {
+      openerRef.current.focus();
+      openerRef.current = null;
+    }
+  }, [project]);
+
+  // Focus trap, scroll lock, and keyboard navigation
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      // Arrow keys for project navigation — only without modifier keys
+      if (!e.altKey && !e.metaKey && !e.ctrlKey) {
+        if (e.key === 'ArrowLeft' && prevProject) {
+          e.preventDefault();
+          onSelectProject(prevProject);
+          return;
+        }
+        if (e.key === 'ArrowRight' && nextProject) {
+          e.preventDefault();
+          onSelectProject(nextProject);
+          return;
+        }
+      }
+
+      // Focus trap: Tab / Shift+Tab stays inside the drawer
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusable = Array.from(
+          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
+        ).filter((el) => !el.closest('[aria-hidden="true"]'));
+
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    },
+    [onClose, onSelectProject, prevProject, nextProject]
+  );
+
   useEffect(() => {
     if (!project) return;
 
-    const previousOverflow = document.body.style.overflow;
+    // Lock background scroll — use padding to compensate for scrollbar removal
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
+    document.body.style.paddingRight = `${scrollbarWidth}px`;
 
-    // Focus close button for keyboard accessibility
+    // Focus the close button only on initial open, not on project switches
     const timer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 40);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowLeft' && prevProject) {
-        onSelectProject(prevProject);
-      } else if (e.key === 'ArrowRight' && nextProject) {
-        onSelectProject(nextProject);
+      if (isFirstOpenRef.current === false && closeButtonRef.current) {
+        // isFirstOpenRef is false after first open — only focus if
+        // the active element is outside the drawer
+        if (!drawerRef.current?.contains(document.activeElement)) {
+          closeButtonRef.current.focus();
+        }
       }
-    };
+    }, 50);
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.clearTimeout(timer);
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [project, onClose, onSelectProject, prevProject, nextProject]);
+  }, [project, handleKeyDown]);
+
+  // Focus close button on first open only
+  useEffect(() => {
+    if (project && closeButtonRef.current && drawerRef.current) {
+      if (!drawerRef.current.contains(document.activeElement)) {
+        const timer = window.setTimeout(() => {
+          closeButtonRef.current?.focus();
+        }, 50);
+        return () => window.clearTimeout(timer);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project?.id]);
 
   return (
     <AnimatePresence>
@@ -84,6 +179,7 @@ export function ProjectDrawer({
 
           {/* Layer-2 Floated Console Drawer */}
           <motion.aside
+            ref={drawerRef}
             initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
             animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
@@ -137,7 +233,9 @@ export function ProjectDrawer({
                   onMouseLeave={resetCursor}
                   className="aspect-[16/10] w-full"
                 >
+                  {/* key forces canvas to remount on project switch, clearing stale state */}
                   <ProjectVisualCanvas
+                    key={project.id}
                     kind={project.visualKind}
                     previewImage={project.previewImage}
                     title={project.title}
@@ -207,7 +305,7 @@ export function ProjectDrawer({
                 </ul>
               </div>
 
-              {/* Editable External Links */}
+              {/* External Links */}
               <div className="mt-8">
                 <h3 className="font-mono-tech text-[11px] tracking-[0.06em] uppercase text-[#8E929E]">
                   Project Resources
@@ -239,8 +337,7 @@ export function ProjectDrawer({
                   </div>
                 ) : (
                   <p className="mt-3 border border-[#232730] bg-[#111318] px-4 py-3 font-mono-tech text-xs text-[#8E929E]">
-                    Repository and live demo links can be added in{' '}
-                    <span className="text-[#E1E2E8]">src/data/projects.ts</span> when published.
+                    Repository and live demo links will be available when this project is published.
                   </p>
                 )}
               </div>

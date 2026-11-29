@@ -28,6 +28,8 @@
     color-scheme: dark;
     background-color: #0B0C0E;
     color: #F5F5F7;
+    /* Prevent scrollbar layout shift when drawer opens */
+    scrollbar-gutter: stable;
   }
 
   html {
@@ -46,8 +48,16 @@
 
   /* Accessible focus styling aligned with Obsidian Kinetic */
   :focus-visible {
-    outline: 1px solid #D4FF32;
+    outline: 2px solid #D4FF32;
     outline-offset: 2px;
+  }
+
+  /* Forced-colors / high-contrast mode: use system highlight instead of hiding outline */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid ButtonText;
+      outline-offset: 2px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -57,10 +67,11 @@
   }
 }
 
-/* Custom cursor hiding strictly for fine desktop pointer devices when cursor is active */
+/* Custom cursor hiding strictly for fine desktop pointer devices when cursor is active.
+   Exempts text inputs, textareas, and contenteditable so the native I-beam remains. */
 @media (hover: hover) and (pointer: fine) {
   body.obsidian-cursor-active,
-  body.obsidian-cursor-active * {
+  body.obsidian-cursor-active *:not(input):not(textarea):not([contenteditable]) {
     cursor: none !important;
   }
 }

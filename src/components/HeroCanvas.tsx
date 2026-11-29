@@ -232,7 +232,7 @@ export function HeroCanvas({ mode, paused, onPointerCoords }: HeroCanvasProps) {
     <canvas
       ref={canvasRef}
       aria-label="Interactive computational vector canvas"
-      className="h-full w-full block touch-none"
+      className="h-full w-full block touch-pan-y"
     />
   );
 }
